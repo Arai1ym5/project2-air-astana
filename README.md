@@ -1,31 +1,34 @@
 # Air Astana: freezing fog stops A320neo departures at Almaty
 
-DA Project 2, Task 2. One-page result: **[memo.pdf](memo.pdf)**. Data sources and limits: **[data_note.pdf](data_note.pdf)**.
+DA Project 2, Task 2. One-page result: **[memo.pdf](memo.pdf)** (Russian version: [memo_ru.pdf](memo_ru.pdf)). Data sources and limits: **[data_note.pdf](data_note.pdf)**.
 
 | | |
 |---|---|
-| **Problem** | In winter, Air Astana flights on A320neo-family aircraft leave Almaty hours late in freezing fog. Since November 2025 an Airbus rule bans take-off of PW1100G-powered neo aircraft in freezing fog with visibility under 150 m. |
-| **Bottleneck** | The take-off step for neo aircraft at Almaty during freezing-fog hours. |
-| **H0-1 / result** | The share of half-hours with the restriction is the same at 22:00–10:00 and 10:00–22:00. **Rejected**: 4.67 % vs 0.95 %, χ² = 283, p < 0.001 (real data). |
-| **H0-2 / result** | On fog days, mean delay of neo flights equals other aircraft types. **Rejected**: +16.3 min (36.9 vs 20.6), Welch t = 9.45, p < 0.001 (simulated flights on real weather). |
-| **H0-3 / result** | The share is the same in winters 2021–23 and 2023–25. **Not rejected**: 2.74 % vs 2.87 %, p = 0.58 (real data). |
-| **Advice** | November–February: put the 8 non-neo aircraft on 22:00–10:00 departures, move neo rotations to the day, switch plans the evening before when the TAF forecast shows freezing fog. |
+| **Problem** | Since November 2025 an Airbus rule forbids take-off of A320neo-family aircraft with PW1100G engines in freezing fog with visibility under 150 m. Air Astana said its neo flights from Almaty were delayed for this reason. |
+| **Bottleneck** | The take-off of PW1100G neo aircraft at Almaty during freezing-fog half-hours. |
+| **H0-1 / result** | The share of restricted half-hours is the same at 22:00–10:00 and 10:00–22:00. **Rejected**: 4.65 % vs 0.95 %, χ² = 281, p < 0.001. |
+| **H0-2 / result** | The share is the same in December–January and in November + February. **Rejected**: 3.16 % vs 2.40 %, χ² = 11.7, p < 0.001. By month February is highest (3.84 %), November lowest (0.98 %). |
+| **H0-3 / result** | The share is the same in winters 2021–23 and 2023–25. **Not rejected**: 2.71 % vs 2.88 %, p = 0.47. |
+| **Scenario** (assumption, not a test) | With 40 departures a day and today's fleet, about 100 neo departures per winter would meet the restriction; real wait until it ends: median 115 min. |
+| **Advice** | December–February: put aircraft not covered by the rule on 22:00–10:00 departures, move neo rotations to the day, decide the evening before from the TAF forecast. |
+
+All three hypothesis tests use **only real data** (22,406 METAR reports). The simulated departures are a separate scenario that is not used in any test.
 
 ## Files
 
 ```
 project2-air-astana/
-├── data_raw.csv                 # REAL raw METAR, Almaty airport, NOAA, Nov–Feb 2021/22–2024/25 (24,845 rows, all original columns)
-├── weather_clean.csv            # REAL, cleaned: one row = one half-hourly weather report (22,448 rows × 15)
-├── flights_simulated.csv        # SIMULATED departure log (19,280 rows), see data_note.pdf
-├── data_clean.csv               # FINAL dataset: departures + real weather (19,280 rows × 20)
-├── data_dictionary.csv          # every column: meaning, type, unit, allowed range, missing code, source
-├── analysis.ipynb               # raw → clean, data dictionary, 3 hypothesis tests, chart, bias check
+├── data_raw.csv               # REAL raw METAR, Almaty airport (NOAA), Nov–Feb 2021/22–2024/25: 24,845 rows, all original columns
+├── data_clean.csv             # REAL, cleaned: one row = one half-hourly weather report (22,406 rows × 15) — used in all tests
+├── data_dictionary.csv        # every column: meaning, type, unit, allowed range, missing code, source
+├── analysis.ipynb             # raw → clean, data dictionary, 3 hypothesis tests, chart, scenario, bias check
+├── scenario_departures.csv    # SIMULATED scenario (19,120 rows), not used in tests
 ├── scripts/01_download_weather.py   # downloads data_raw.csv
-├── scripts/02_simulate_flights.py   # builds flights_simulated.csv (seed 42)
+├── scripts/02_simulate_flights.py   # builds scenario_departures.csv (seed 42), all assumptions listed at the top
 ├── chart_restriction_by_hour.png
-├── data_note.pdf                # 1 page: sources, what is in it, what is missing, what not to use it for
-└── memo.pdf                     # 1 page: problem → bottleneck → H1 → H0 → result → advice
+├── data_note.pdf              # 1 page: sources, what is in it, what is missing, what not to use it for
+├── memo.pdf                   # 1 page: problem → bottleneck → H1 → H0 → result → advice
+└── memo_ru.pdf                # the same memo in Russian
 ```
 
 ## How to reproduce
@@ -35,52 +38,48 @@ pip install pandas numpy scipy matplotlib jupyter
 python scripts/01_download_weather.py          # optional: data_raw.csv is already in the repo
 jupyter nbconvert --to notebook --execute analysis.ipynb
 ```
-The notebook cleans the weather, runs the simulation (seed 42), builds `data_clean.csv` and runs the tests. Running it again gives the same files.
+Running the notebook again gives the same files.
 
 ## Data dictionary (`data_clean.csv`)
 
-Missing-value code: empty cell. `delay_min` is empty only when `cancelled` = 1. Weather columns are empty for ~2 % of departures that fall into gaps of the METAR archive.
+Missing-value code: empty cell.
 
-| Column | Meaning | Type | Unit | Allowed range | Source |
+| Column | Meaning | Type | Unit | Allowed range | Missing |
 |---|---|---|---|---|---|
-| flight_id | Anonymous id of a simulated departure | text | – | KC-SIM-00000…19279 | simulated |
-| sched_departure_local | Scheduled departure, Almaty local time | datetime | YYYY-MM-DD HH:MM | Nov–Feb, 2021–2025 | simulated |
-| date_local | Local date | date | YYYY-MM-DD | as above | simulated |
-| winter | Winter season | category | – | 2021/22 … 2024/25 | derived |
-| month | Month | integer | month | 11, 12, 1, 2 | derived |
-| hour_local | Hour of departure | integer | hour | 0–23 | derived |
-| time_band | Part of the day | category | – | night_morning_22_10, day_evening_10_22 | derived |
-| aircraft_type | Aircraft type | category | – | A321neo, A320neo, A321ceo, B767, B787, E190-E2 | simulated, real fleet shares |
-| neo_family | 1 = A320neo family (covered by the Airbus rule) | binary | 0/1 | 0, 1 | derived |
-| route_type | Domestic or international | category | – | domestic, international | simulated |
-| visibility_m | Visibility | float | m | 0–9999 (9999 = 10 km+) | **real** METAR |
-| temp_c | Air temperature | float | °C | −25 to 22 | **real** METAR |
-| rel_humidity_pct | Relative humidity (from T and dew point) | float | % | 0–100 | **real**, derived |
-| wind_ms | Wind speed | float | m/s | 0–13 | **real** METAR |
-| weather_code | Main weather phenomenon | category | – | FZFG, FG, SN, RA, BR, FU, HZ, NONE | **real** METAR |
-| neo_takeoff_restricted | 1 = freezing fog AND visibility < 150 m | binary | 0/1 | 0, 1 | **real**, derived |
-| fog_day | 1 = the date had at least one restricted report | binary | 0/1 | 0, 1 | **real**, derived |
-| cancelled | 1 = cancelled (fog wait over 600 min) | binary | 0/1 | 0, 1 | simulated |
-| delay_min | Departure delay | float | min | 0–600 | simulated on real weather |
-| delayed_15 | **Target**: 1 = delay over 15 min or cancelled | binary | 0/1 | 0, 1 | derived |
+| obs_time_utc | Time of the weather report, UTC | datetime | – | Nov 2021 – Feb 2025 | none |
+| obs_time_local | Time of the report, Almaty civil time (UTC+6 until 1 Mar 2024, UTC+5 after) | datetime | – | Nov–Feb | none |
+| date_local | Local date | date | – | Nov–Feb | none |
+| hour_local | Local hour | integer | hour | 0–23 | none |
+| month | Month | integer | – | 11, 12, 1, 2 | none |
+| winter | Winter season | category | – | 2021/22 … 2024/25 | none |
+| time_band | Part of the day | category | – | night_morning_22_10, day_evening_10_22 | none |
+| visibility_m | Prevailing visibility | float | m | 0–9999 (9999 = 10 km+) | empty |
+| temp_c | Air temperature | float | °C | −25 to 22 | empty |
+| dewpoint_c | Dew point | float | °C | −28 to 10 | empty |
+| rel_humidity_pct | Relative humidity (from T and dew point) | float | % | 0–100 | empty |
+| wind_ms | Wind speed | float | m/s | 0–13 | empty |
+| cloud_base_m | Lowest cloud base (22000 = unlimited) | float | m | 0–22000 | empty = none reported |
+| weather_code | Main weather phenomenon | category | – | FZFG, FG, SN, RA, BR, FU, HZ, NONE | none |
+| neo_takeoff_restricted | **Target**: 1 = freezing fog AND visibility < 150 m | binary | 0/1 | 0, 1 | none |
 
 ## Bias check
 
-The weather data is real, but the departure log is simulated, because there is no public flight-by-flight delay data for Air Astana. The number of departures, departure hours and normal delays are assumptions anchored to public figures (74 % punctuality, fleet mix). FlyArystan, other airlines and arrivals are not included. Only November–February of four winters are covered; the Airbus rule started in November 2025, so the flights are a scenario that applies today's fleet and rule to real past winters. H0-1 and H0-3 use only real data. In H0-2 the direction follows from the rule; the size of the gap comes from real fog durations. If the airline already swaps aircraft in fog, the real gap is smaller.
+The tests use real weather reports from one station (Almaty airport). They show *when* the restriction conditions happen, not how Air Astana actually reacted: there is no public flight-by-flight delay data for Air Astana, so the link between fog and late flights rests on airline statements in the news, and the departure numbers are a scenario. Period: November–February of four winters, 2021/22–2024/25; the Airbus rule started in November 2025, and NOAA had no 2025/26 winter data when downloaded. The first 5–6 local hours of 1 November of each winter are missing because the raw file was cut by UTC date; these are night hours in the month with the fewest restrictions, so this works slightly against H1-1, not for it. METAR visibility is one value for the whole airport; runway visual range can differ. The engine assumption (all 30 neo aircraft have PW1100G) affects only the scenario.
 
 ## Evidence that the problem is real
 
-1. BES.media, 15.11.2025: Air Astana neo flights delayed; Airbus restriction in supercooled fog, visibility < 150 m — https://bes.media/news/zaderzhivayutsya-reysi-na-samoletah-semeystva-airbus-neo-aviakompanii-air-astana-7cf29f/
-2. Caliber.az, 15.11.2025: Airbus restrictions and snowfall disrupt Almaty flights — https://caliber.az/en/post/weather-chaos-in-kazakhstan-airbus-restrictions-and-heavy-snowfall-disrupt-flights
-3. AIAA, 02.12.2025: Airbus cold-weather take-off restriction for A320neo with PW1100G — https://aiaa.org/?p=30384
-4. Azattyq Ruhy, 13.01.2026: evening Air Astana flights from Almaty delayed, visibility < 150 m, FlyArystan backup aircraft — https://rus.azattyq-ruhy.kz/news/101137-reisy-air-astana-iz-almaty-zaderzhivaiutsia-iz-za-tumana-i-ogranichenii-airbus
+1. AIAA, 02.12.2025: Airbus cold-weather take-off restriction for A320neo with PW1100G, freezing fog, visibility < 150 m — https://aiaa.org/?p=30384
+2. BES.media, 15.11.2025: Air Astana neo flights delayed; Airbus restriction for A320neo, A321neo, A321LR in supercooled fog with visibility < 150 m — https://bes.media/news/zaderzhivayutsya-reysi-na-samoletah-semeystva-airbus-neo-aviakompanii-air-astana-7cf29f/
+3. Caliber.az, 15.11.2025: Airbus restrictions and snowfall disrupt Almaty flights — https://caliber.az/en/post/weather-chaos-in-kazakhstan-airbus-restrictions-and-heavy-snowfall-disrupt-flights
+4. Azattyq Ruhy, 13.01.2026: evening Air Astana flights from Almaty delayed, visibility < 150 m; a FlyArystan backup aircraft used for some flights — https://rus.azattyq-ruhy.kz/news/101137-reisy-air-astana-iz-almaty-zaderzhivaiutsia-iz-za-tumana-i-ogranichenii-airbus
 5. BES.media, 28.01.2026: A320neo flights from Almaty delayed by fog restrictions — https://bes.media/amp/reysi-air-astana-iz-almati-zaderzhivayutsya-iz-za-pogodi/
 
 ## Data sources (downloaded 12 December 2026)
 
 - NOAA Global Hourly / ISD, station 36872099999 (UAAA): https://noaa-global-hourly-pds.s3.amazonaws.com/2024/36872099999.csv (one file per year, 2021–2025)
-- Air Astana group punctuality 74 %: https://bes.media/news/v-kazahstane-zapustili-reyting-punktualnosti-aviakompaniy-u-air-astana-scat-i-qazaq-air-otsenka-do-75/
 - Air Astana fleet: https://planefinder.net/data/airline/KZR/fleet
+- Engines: Airbus, Air Astana's first A321LR, "Powered by Pratt & Whitney engines" — https://www.airbus.com/en/newsroom/press-releases/2019-09-air-astana-takes-delivery-of-its-first-a321lr ; Aviation Week, 23.01.2018, PW1100G on Air Astana A320neo and A321neo — https://aviationweek.com/air-transport/satisfied-pw1100-air-astana-flying-a321neo
 - Air Astana FY2025 results (fleet 34 + 28): https://www.stockopedia.com/share-prices/air-astana-ao-LON:AIRA/news/air-astana-jsc-results-for-the-q4-and-fy-ended-31-december-2025-019e6a14-a227-7c51-920a-517c45d1ef20/
+- Air Astana group punctuality 74 % (period not stated): https://bes.media/news/v-kazahstane-zapustili-reyting-punktualnosti-aviakompaniy-u-air-astana-scat-i-qazaq-air-otsenka-do-75/
 
-No personal data: flight ids are anonymous, no names, phones, IIN or addresses.
+No personal data: no names, phones, IIN or addresses.

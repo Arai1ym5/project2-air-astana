@@ -1,21 +1,16 @@
 column,meaning,type,unit,allowed_range,missing_value_code,source
-flight_id,Anonymous id of a simulated departure,text,-,KC-SIM-00000..19279,none (never empty),simulated
-sched_departure_local,"Scheduled departure, Almaty local time",datetime,YYYY-MM-DD HH:MM,"Nov 2021 - Feb 2025, Nov-Feb only",none,simulated
-date_local,Local date of departure,date,YYYY-MM-DD,same as above,none,simulated
-winter,Winter season,category,-,"2021/22, 2022/23, 2023/24, 2024/25",none,derived
-month,Month number,integer,month,"11, 12, 1, 2",none,derived
-hour_local,Hour of scheduled departure,integer,hour,0-23,none,derived
-time_band,Part of the day,category,-,"night_morning_22_10, day_evening_10_22",none,derived
-aircraft_type,Aircraft type,category,-,"A321neo, A320neo, A321ceo, B767, B787, E190-E2",none,"simulated, real fleet shares"
-neo_family,"1 = Airbus A320neo family (PW1100G), covered by the Airbus fog rule",binary,0/1,"0, 1",none,derived
-route_type,Domestic or international,category,-,"domestic, international",none,simulated
-visibility_m,Visibility at departure time,float,metres,0-9999 (9999 = 10 km or more),empty,REAL (NOAA METAR)
-temp_c,Air temperature,float,°C,-25 to 22,empty,REAL (NOAA METAR)
-rel_humidity_pct,Relative humidity from T and dew point,float,%,0-100,empty,"REAL, derived"
-wind_ms,Wind speed,float,m/s,0-13,empty,REAL (NOAA METAR)
-weather_code,Main weather phenomenon in the METAR,category,-,"FZFG, FG, SN, RA, BR, FU, HZ, NONE",empty = no weather report within 45 min,REAL (NOAA METAR)
-neo_takeoff_restricted,1 = freezing fog AND visibility < 150 m at departure time,binary,0/1,"0, 1",empty = no weather report within 45 min,"REAL, derived"
-fog_day,1 = the date had at least one restricted weather report,binary,0/1,"0, 1",none,"REAL, derived"
-cancelled,1 = flight cancelled (fog wait over 600 min),binary,0/1,"0, 1",none,simulated
-delay_min,Departure delay,float,minutes,0-600 (observed max 553),empty = cancelled,simulated (on real weather)
-delayed_15,TARGET: 1 = delay over 15 min or cancelled,binary,0/1,"0, 1",none,derived
+obs_time_utc,"Time of the weather report, UTC",datetime,YYYY-MM-DD HH:MM:SS,Nov 2021 - Feb 2025,none,"NOAA Global Hourly, station 36872099999 (METAR UAAA); derived columns computed in this notebook"
+obs_time_local,"Time of the report, Almaty local civil time (UTC+6 until 1 Mar 2024, UTC+5 after)",datetime,YYYY-MM-DD HH:MM:SS,Nov-Feb local,none,"NOAA Global Hourly, station 36872099999 (METAR UAAA); derived columns computed in this notebook"
+date_local,Local date,date,YYYY-MM-DD,Nov-Feb,none,"NOAA Global Hourly, station 36872099999 (METAR UAAA); derived columns computed in this notebook"
+hour_local,Local hour,integer,hour,0-23,none,"NOAA Global Hourly, station 36872099999 (METAR UAAA); derived columns computed in this notebook"
+month,Month,integer,month,"11, 12, 1, 2",none,"NOAA Global Hourly, station 36872099999 (METAR UAAA); derived columns computed in this notebook"
+winter,Winter season,category,-,"2021/22, 2022/23, 2023/24, 2024/25",none,"NOAA Global Hourly, station 36872099999 (METAR UAAA); derived columns computed in this notebook"
+time_band,Part of the day,category,-,"night_morning_22_10, day_evening_10_22",none,"NOAA Global Hourly, station 36872099999 (METAR UAAA); derived columns computed in this notebook"
+visibility_m,Prevailing visibility,float,metres,0-9999 (9999 = 10 km or more),empty,"NOAA Global Hourly, station 36872099999 (METAR UAAA); derived columns computed in this notebook"
+temp_c,Air temperature,float,°C,-25 to 22,empty,"NOAA Global Hourly, station 36872099999 (METAR UAAA); derived columns computed in this notebook"
+dewpoint_c,Dew point,float,°C,-28 to 10,empty,"NOAA Global Hourly, station 36872099999 (METAR UAAA); derived columns computed in this notebook"
+rel_humidity_pct,Relative humidity from temperature and dew point,float,%,0-100,empty,"NOAA Global Hourly, station 36872099999 (METAR UAAA); derived columns computed in this notebook"
+wind_ms,Wind speed,float,m/s,0-13,empty,"NOAA Global Hourly, station 36872099999 (METAR UAAA); derived columns computed in this notebook"
+cloud_base_m,Height of the lowest cloud base (22000 = unlimited),float,metres,0-22000,empty = no cloud base reported,"NOAA Global Hourly, station 36872099999 (METAR UAAA); derived columns computed in this notebook"
+weather_code,Main weather phenomenon in the METAR,category,-,"FZFG, FG, SN, RA, BR, FU, HZ, NONE",none,"NOAA Global Hourly, station 36872099999 (METAR UAAA); derived columns computed in this notebook"
+neo_takeoff_restricted,TARGET: 1 = freezing fog AND visibility < 150 m (Airbus rule for PW1100G neo aircraft),binary,0/1,"0, 1",none,"NOAA Global Hourly, station 36872099999 (METAR UAAA); derived columns computed in this notebook"
