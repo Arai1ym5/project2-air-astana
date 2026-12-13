@@ -2,18 +2,53 @@
 
 DA Project 2, Task 2. One-page result: **[memo.pdf](memo.pdf)** (Russian version: [memo_ru.pdf](memo_ru.pdf)). Data sources and limits: **[data_note.pdf](data_note.pdf)**.
 
-| | |
-|---|---|
-| **Problem** | Since November 2025 an Airbus rule forbids take-off of A320neo-family aircraft with PW1100G engines in freezing fog with visibility under 150 m. Air Astana's press service linked evening delays of neo flights from Almaty to supercooled fog, visibility under 150 m and Airbus take-off limits (Azattyq Ruhy, 13.01.2026). |
-| **Bottleneck** | The take-off of PW1100G neo aircraft at Almaty during freezing-fog half-hours. |
-| **H0-1 / result** | The share of restricted half-hours is the same at 22:00–10:00 and 10:00–22:00. **Rejected**: 4.65 % vs 0.95 %, χ² = 281, p < 0.001. |
-| **H0-2 / result** | The share is the same in December–January and in November + February. **Rejected**: 3.16 % vs 2.40 %, χ² = 11.7, p < 0.001. **But the grouping is misleading**: February, in the "edge" group, is the highest month, so H1-2 is not supported as written. |
-| **Follow-up test** (added after seeing the data) | The share is the same in all four months. **Rejected**: χ² = 92.7, p < 0.001. November is low (0.98 %), February high (3.84 %), December and January in between (3.18 %, 3.14 %). Risk season: December–February. |
-| **H0-3 / result** | The share is the same in winters 2021–23 and 2023–25. **Not rejected**: 2.71 % vs 2.88 %, p = 0.47. |
-| **Scenario** (assumption, not a test) | With 40 departures a day and today's fleet, about 100 neo departures per winter would meet the restriction; real wait until it ends: median 115 min. |
-| **Advice** | December–February: put aircraft not covered by the rule on 22:00–10:00 departures, move neo rotations to the day, decide the evening before from the TAF forecast. Not verified: that there are enough night/morning slots and spare non-neo aircraft for this swap. |
+## 1. Problem and what we want to find
 
-All hypothesis tests use **only real data** (22,406 METAR reports). The simulated departures are a separate scenario that is not used in any test.
+**Problem.** Since November 2025 an Airbus rule forbids take-off of A320neo-family aircraft with Pratt & Whitney PW1100G engines in freezing fog with visibility under 150 m. Air Astana's press service linked evening delays of neo flights from Almaty to supercooled fog, visibility under 150 m and Airbus take-off limits (Azattyq Ruhy, 13.01.2026). 30 of Air Astana's 38 aircraft are A320neo family.
+
+**What we want to find.** In which hours and months of November–February (winters 2021/22–2024/25) the restriction conditions occur at Almaty airport, measured as the share of half-hourly METAR reports with freezing fog and visibility < 150 m, and whether that share changed between the earlier and later winters.
+
+## 2. Process map and bottleneck
+
+```mermaid
+flowchart LR
+    A[Flight scheduling] --> B[Aircraft allocation<br/>neo or not]
+    B --> C[Aircraft and crew preparation,<br/>de-icing]
+    C --> D{{"BOTTLENECK<br/>Take-off clearance"}}
+    D -- "freezing fog + visibility < 150 m<br/>+ PW1100G neo aircraft" --> E[Restriction applies:<br/>wait / aircraft swap]
+    E --> D
+    D -- "conditions not met" --> F[Departure]
+```
+
+Text version: flight scheduling → aircraft allocation → preparation and de-icing → **take-off clearance (bottleneck)** → departure. If freezing fog, visibility < 150 m and a PW1100G neo aircraft come together, the aircraft waits or is swapped.
+
+## 3. Possible reasons why the bottleneck blocks departures
+
+These are candidate factors, not proven causes. Together they cover weather, aircraft, fleet and planning.
+
+1. **Weather:** freezing fog with very low visibility occurs at the times flights are scheduled.
+2. **Aircraft:** the engine-specific Airbus restriction applies to PW1100G neo aircraft.
+3. **Fleet allocation:** few aircraft not covered by the rule are available (8 of 38).
+4. **Operational planning:** departure times are not matched to high-risk weather periods.
+
+We test reason 1 first: it is the most likely driver of *when* the block happens, and the only one measurable with public data (historical METAR). Reason 2 is a fixed fact (the rule). Reasons 3 and 4 need the airline's internal schedule and fleet data.
+
+## 4. Hypotheses and results
+
+All tests use **only real data**: 22,406 METAR reports of Almaty airport, Nov–Feb 2021/22–2024/25. Significance level 0.05. H0-1…H0-3 were written before the tests; the four-month test was added after seeing the data and is labelled as such.
+
+| Pair | H1 | H0 | Result |
+|---|---|---|---|
+| 1 | Restricted half-hours are more frequent at 22:00–10:00 | The share is the same at 22:00–10:00 and 10:00–22:00 | **H0 rejected**: 4.65 % vs 0.95 %, χ² = 281, p < 0.001 |
+| 2 | They are more frequent in December–January than in November + February | The share is the same in December–January and November + February | **H0 rejected**, and the grouped comparison supports H1-2: 3.16 % vs 2.40 %, χ² = 11.7, p < 0.001. However, the monthly results show that the grouping oversimplifies the seasonal pattern, as February has the highest restriction frequency. |
+| follow-up (added after seeing the data) | The share differs between months | The share is the same in November, December, January and February | **H0 rejected**: χ² = 92.7, p < 0.001. November 0.98 %, December 3.18 %, January 3.14 %, February 3.84 % |
+| 3 | The share differs between winters 2021–23 and 2023–25 | The share is the same in both periods | **H0 not rejected**: 2.71 % vs 2.88 %, p = 0.47. No statistically significant difference was detected between the earlier and later winters. |
+
+**Robustness check (daily data).** Chi-square assumes independent observations, but half-hourly reports in one fog episode are related. Repeated with one value per day: H0-1 paired Wilcoxon on 476 days, p = 7.7 × 10⁻¹³ (rejected); H0-2 Mann-Whitney p = 0.024 (rejected, much weaker); four months Kruskal-Wallis p = 0.001 (rejected); H0-3 Mann-Whitney p = 0.92 (not rejected). Every conclusion keeps its direction; neighbouring days can still be related.
+
+**Scenario (assumption, not a test).** With an assumed 40 Air Astana departures a day from Almaty and today's fleet mix, about 100 neo departures per winter (2.1 %) would meet the restriction; the median time until the next report without the restriction is 115 min. Caveats: the 40 a day assume the 46,980 flights in the source are one year (the article does not state the period); 291 departures with no METAR within 45 min are counted as not affected; 115 min is time until the restriction ends, not a measured aircraft delay.
+
+**Advice.** Goldratt step 2, Exploit, without purchasing additional aircraft: in December–February, put aircraft not covered by the rule on 22:00–10:00 departures, move neo rotations to the day where possible, and decide the evening before from the TAF forecast. Not verified: that there are enough slots and spare non-neo aircraft for this swap. Next: an A/B test on half of the morning wave for one winter with the airline's real delay data.
 
 ## Files
 
@@ -22,7 +57,7 @@ project2-air-astana/
 ├── data_raw.csv               # REAL raw METAR, Almaty airport (NOAA), Nov–Feb 2021/22–2024/25: 24,845 rows, all original columns
 ├── data_clean.csv             # REAL, cleaned: one row = one half-hourly weather report (22,406 rows × 15) — used in all tests
 ├── data_dictionary.csv        # every column: meaning, type, unit, allowed range, missing code, source
-├── analysis.ipynb             # raw → clean, data dictionary, 3 hypothesis tests, chart, scenario, bias check
+├── analysis.ipynb             # problem, process, reasons, raw → clean, data dictionary, tests + daily robustness check, chart, scenario, bias check
 ├── scenario_departures.csv    # SIMULATED scenario (19,120 rows), not used in tests
 ├── scripts/01_download_weather.py   # downloads data_raw.csv
 ├── scripts/02_simulate_flights.py   # builds scenario_departures.csv (seed 42), all assumptions listed at the top
@@ -65,7 +100,7 @@ Missing-value code: empty cell.
 
 ## Bias check
 
-The tests use real weather reports from one station (Almaty airport). They show *when* the restriction conditions happen, not how Air Astana actually reacted: there is no public flight-by-flight delay data for Air Astana, so the link between fog and late flights rests on airline statements in the news, and the departure numbers are a scenario. Period: November–February of four winters, 2021/22–2024/25; the Airbus rule started in November 2025, and NOAA had no 2025/26 winter data when downloaded. The first 5–6 local hours of 1 November of each winter are missing because the raw file was cut by UTC date; these are night hours in the month with the fewest restrictions, so this works slightly against H1-1, not for it. METAR visibility is one value for the whole airport; runway visual range can differ. The engine assumption (all 30 neo aircraft have PW1100G) affects only the scenario.
+The tests use real weather reports from one station (Almaty airport). They show *when* the restriction conditions happen, not how Air Astana actually reacted: there is no public flight-by-flight delay data for Air Astana, so the link between fog and late flights rests on airline statements in the news, and the departure numbers are a scenario. Half-hourly reports are not independent; the daily robustness check keeps every conclusion. Period: November–February of four winters, 2021/22–2024/25; the Airbus rule started in November 2025, and NOAA had no 2025/26 winter data when downloaded. The first 5–6 local hours of 1 November of each winter are missing because the raw file was cut by UTC date; these are night hours in the month with the fewest restrictions, so this works slightly against H1-1, not for it. METAR visibility is one value for the whole airport; runway visual range can differ. The engine assumption (all 30 neo aircraft have PW1100G) affects only the scenario.
 
 ## Evidence that the problem is real
 
@@ -77,7 +112,12 @@ The tests use real weather reports from one station (Almaty airport). They show 
 
 ## Data sources (downloaded 12 December 2026)
 
-- NOAA Global Hourly / ISD, station 36872099999 (UAAA): https://noaa-global-hourly-pds.s3.amazonaws.com/2024/36872099999.csv (one file per year, 2021–2025)
+- NOAA Global Hourly / ISD, station 36872099999 (UAAA), one file per year:
+  - 2021: https://noaa-global-hourly-pds.s3.amazonaws.com/2021/36872099999.csv
+  - 2022: https://noaa-global-hourly-pds.s3.amazonaws.com/2022/36872099999.csv
+  - 2023: https://noaa-global-hourly-pds.s3.amazonaws.com/2023/36872099999.csv
+  - 2024: https://noaa-global-hourly-pds.s3.amazonaws.com/2024/36872099999.csv
+  - 2025: https://noaa-global-hourly-pds.s3.amazonaws.com/2025/36872099999.csv
 - Air Astana fleet: https://planefinder.net/data/airline/KZR/fleet
 - Engines: Airbus, Air Astana's first A321LR, "Powered by Pratt & Whitney engines" — https://www.airbus.com/en/newsroom/press-releases/2019-09-air-astana-takes-delivery-of-its-first-a321lr ; Aviation Week, 23.01.2018, PW1100G on Air Astana A320neo and A321neo — https://aviationweek.com/air-transport/satisfied-pw1100-air-astana-flying-a321neo
 - Air Astana FY2025 results (fleet 34 + 28): https://www.stockopedia.com/share-prices/air-astana-ao-LON:AIRA/news/air-astana-jsc-results-for-the-q4-and-fy-ended-31-december-2025-019e6a14-a227-7c51-920a-517c45d1ef20/
