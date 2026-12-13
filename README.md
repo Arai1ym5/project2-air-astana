@@ -4,7 +4,7 @@ DA Project 2, Task 2. One-page result: **[memo.pdf](memo.pdf)** (Russian version
 
 ## 1. Problem and what we want to find
 
-**Problem.** Since November 2025 an Airbus rule forbids take-off of A320neo-family aircraft with Pratt & Whitney PW1100G engines in freezing fog with visibility under 150 m. Air Astana's press service linked evening delays of neo flights from Almaty to supercooled fog, visibility under 150 m and Airbus take-off limits (Azattyq Ruhy, 13.01.2026). 30 of Air Astana's 38 aircraft are A320neo family.
+**Problem.** Since November 2025 an Airbus rule forbids take-off of A320neo-family aircraft with Pratt & Whitney PW1100G engines in freezing fog with visibility under 150 m. Air Astana's press service linked evening delays of neo flights from Almaty to supercooled fog and visibility under 150 m; the article adds that Airbus take-off limits apply in such conditions (Azattyq Ruhy, 13.01.2026). 30 of Air Astana's 38 aircraft are A320neo family.
 
 **What we want to find.** In which hours and months of November–February (winters 2021/22–2024/25) the restriction conditions occur at Almaty airport, measured as the share of half-hourly METAR reports with freezing fog and visibility < 150 m, and whether that share changed between the earlier and later winters.
 
@@ -40,7 +40,7 @@ All tests use **only real data**: 22,406 METAR reports of Almaty airport, Nov–
 | Pair | H1 | H0 | Result |
 |---|---|---|---|
 | 1 | Restricted half-hours are more frequent at 22:00–10:00 | The share is the same at 22:00–10:00 and 10:00–22:00 | **H0 rejected**: 4.65 % vs 0.95 %, χ² = 281, p < 0.001 |
-| 2 | They are more frequent in December–January than in November + February | The share is the same in December–January and November + February | **H0 rejected**, and the grouped comparison supports H1-2: 3.16 % vs 2.40 %, χ² = 11.7, p < 0.001. However, the monthly results show that the grouping oversimplifies the seasonal pattern, as February has the highest restriction frequency. |
+| 2 | They are more frequent in December–January than in November + February | The share is the same in December–January and November + February | **H0 rejected**; H1-2 is supported only in the grouped form: 3.16 % vs 2.40 %, χ² = 11.7, p < 0.001. However, the monthly results show that the grouping oversimplifies the seasonal pattern, as February has the highest restriction frequency. |
 | follow-up (added after seeing the data) | The share differs between months | The share is the same in November, December, January and February | **H0 rejected**: χ² = 92.7, p < 0.001. November 0.98 %, December 3.18 %, January 3.14 %, February 3.84 % |
 | 3 | The share differs between winters 2021–23 and 2023–25 | The share is the same in both periods | **H0 not rejected**: 2.71 % vs 2.88 %, p = 0.47. No statistically significant difference was detected between the earlier and later winters. |
 
@@ -107,8 +107,8 @@ The tests use real weather reports from one station (Almaty airport). They show 
 1. AIAA, 02.12.2025: Airbus cold-weather take-off restriction for A320neo with PW1100G, freezing fog, visibility < 150 m — https://aiaa.org/?p=30384
 2. BES.media, 15.11.2025: Air Astana reports delays of neo flights, citing weather; the article adds the Airbus restriction for A320neo, A321neo, A321LR in supercooled fog with visibility < 150 m — https://bes.media/news/zaderzhivayutsya-reysi-na-samoletah-semeystva-airbus-neo-aviakompanii-air-astana-7cf29f/
 3. Caliber.az, 15.11.2025: Airbus restrictions and snowfall disrupt Almaty flights — https://caliber.az/en/post/weather-chaos-in-kazakhstan-airbus-restrictions-and-heavy-snowfall-disrupt-flights
-4. Azattyq Ruhy, 13.01.2026: Air Astana's press service links evening delays of neo flights from Almaty to supercooled fog, visibility < 150 m and Airbus take-off limits; a FlyArystan backup aircraft used for some flights — https://rus.azattyq-ruhy.kz/news/101137-reisy-air-astana-iz-almaty-zaderzhivaiutsia-iz-za-tumana-i-ogranichenii-airbus
-5. BES.media, 28.01.2026: Air Astana reports delays of A320neo flights from Almaty, citing weather restrictions — https://bes.media/amp/reysi-air-astana-iz-almati-zaderzhivayutsya-iz-za-pogodi/
+4. Azattyq Ruhy, 13.01.2026: Air Astana's press service links evening delays of neo flights from Almaty to supercooled fog and visibility < 150 m; a FlyArystan backup aircraft used for some flights; the article adds that Airbus take-off limits apply in such conditions — https://rus.azattyq-ruhy.kz/news/101137-reisy-air-astana-iz-almaty-zaderzhivaiutsia-iz-za-tumana-i-ogranichenii-airbus
+5. BES.media, 28.01.2026: Air Astana reported delays of A320neo flights from Almaty; the article links them to weather-related operational restrictions — https://bes.media/amp/reysi-air-astana-iz-almati-zaderzhivayutsya-iz-za-pogodi/
 
 ## Data sources (downloaded 12 December 2026)
 
